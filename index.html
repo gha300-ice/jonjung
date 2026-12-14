@@ -234,6 +234,29 @@ textarea.again,input.again{border-color:var(--coral);background:#fffafa}
 .bwarn svg{width:54px;height:auto;flex:none}
 @keyframes wpulse{50%{box-shadow:0 0 0 6px #ff5a7a33}}
 @media(max-width:600px){.brules{grid-template-columns:minmax(0,1fr)}.br{flex-direction:row;justify-content:flex-start;text-align:left;gap:12px}.br .bn{font-size:28px;min-width:76px;text-align:center}.qcard{width:62px;height:74px}.qcard span{font-size:36px}}
+.prank{position:fixed;inset:0;z-index:95;display:grid;place-items:center;padding:16px;background:#2a1530e6;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:fadein .25s}
+.prank.out{animation:fadeout .35s forwards}
+.prankbox{text-align:center;background:#fff;border:6px solid #ff8a3d;border-radius:28px;padding:22px 26px 24px;width:min(92vw,560px);box-shadow:0 10px 0 #c95a12;animation:warnin .55s cubic-bezier(.2,1.6,.4,1) both,wshake .45s .55s 2}
+.prankbox .hand{font-size:clamp(52px,11vw,76px);line-height:1.25;margin-bottom:2px}
+.prankbox .pt{margin:6px 0 0;font-family:Jua;font-size:clamp(38px,8vw,60px);line-height:1.05;color:#e0561b}
+.prankbox .pw{margin:8px 0 0;color:var(--mute);font-size:17px}
+.prankbox .pm{margin:8px 0 0;font-family:Jua;font-size:clamp(24px,5vw,34px);line-height:1.25;color:#2a2233}
+.prankbox .pm b{font-weight:400;color:#d93b5c}
+.prankbox .pc{margin:8px 0 0;padding:6px 10px;border-radius:10px;background:#fff1f1;color:#b3262b;font-weight:700}
+.prankbox .btn{margin-top:16px}
+.prank.siren{background:#3a0010ee;animation:fadein .25s,sirenbg .5s steps(2) infinite}
+.prank.siren.calm{animation:none;background:#2a1530e6}
+@keyframes sirenbg{0%{background:#5a0010f0}50%{background:#001a5af0}}
+.prank.siren .prankbox{border-color:#ff2d55;box-shadow:0 10px 0 #a3001f,0 0 40px #ff2d55aa}
+.prank.siren .pt{color:#ff2d55}
+.prank .lights{position:fixed;inset:0;pointer-events:none}
+.prank .lights i{position:absolute;top:-80px;width:60vw;height:60vw;max-width:520px;max-height:520px;border-radius:50%;filter:blur(40px);opacity:.55;animation:flash .5s steps(2) infinite}
+.prank .lights i:first-child{left:-15vw;background:#ff1a3c}
+.prank .lights i:last-child{right:-15vw;background:#1a5aff;animation-delay:.25s}
+.prank.calm .lights{display:none}
+@keyframes flash{50%{opacity:0}}
+.prankbox .btn:disabled{opacity:.6;cursor:not-allowed}
+.strikenote{margin:6px 0 0;display:inline-block;padding:2px 10px;border-radius:999px;background:#fff1e6;color:#c95a12;font-size:14px;font-weight:700}
 .toonmiss{font-family:Jua;color:var(--mute);font-size:20px;padding:12px 18px;border:3px dashed var(--line);border-radius:22px}
 .swap .toon:first-child .toonbubble{text-decoration:line-through;opacity:.6}
 .swaparrow{font-family:Jua;font-size:32px;color:var(--coral)}
@@ -627,7 +650,7 @@ function viewDone(){
     <span class="step">탐험 완료</span>
     <h2>${esc(T().q)}</h2>
     <ol class="ladder">${S.answers.map((a,k)=>`<li class="${k===L?'root':''}">${kid(k===L?5:ART[k+1])}<span><small>왜 ${k+1}${k===L?' · 근본 원인':''}${S.own[k]?'<span class="mine">★ 내가 쓴 생각</span>':''}</small>${esc(a)}</span></li>`).join('')}</ol>
-    <p class="selfnote">"왜?" ${S.answers.length}번 만에 근본 원인을 찾았어요 · 스스로 쓴 생각 ${S.own.filter(Boolean).length}개</p>
+    <p class="selfnote">"왜?" ${S.answers.length}번 만에 근본 원인을 찾았어요 · 스스로 쓴 생각 ${S.own.filter(Boolean).length}개</p>${S.strikes?`<p class="strikenote">✋ 장난 경고 ${S.strikes}회</p>`:''}
   </div><div>
     <h3 style="margin:0;font-size:24px">나의 해결방안</h3>
     <ul class="sol">${S.sols.map(s=>`<li><span>${esc(s.t)}</span>${treatsHTML(s)}${fbHTML(s)}</li>`).join('')}</ul>
@@ -688,6 +711,46 @@ function vagueMsg(v,sol){
   const gn=v.includes('그냥');
   if(sol)return (gn?'"그냥"이라고 쓰면 무엇을 해야 할지 알 수 없어요. ':'')+'누가, 언제, 무엇을 하면 문제가 줄어들지 생각해 보고 써 볼까요?';
   return (gn?'"그냥" 속에도 근본 원인이 숨어 있어요! ':'조금만 더 생각해 볼까요? ')+'그때 기분이 어땠는지, 누가 옆에 있었는지, 무엇을 보고 들었는지 떠올려 보세요.';
+}
+const SILLY=/똥|방귀|엉덩이|코딱지|메롱|ㅗ|뿡|ㅋㅋㅋ|ㅎㅎㅎ|하하하|히히히|어쩔티비|저쩔티비|몰루|아무말|ㄱㄱ|ㅃㅃ/;
+const TOPIC=/욕|말|친구|화|짜증|기분|마음|감정|속상|게임|영상|유튜브|틱톡|따라|습관|버릇|어른|형|누나|언니|오빠|동생|가족|부모|엄마|아빠|선생|학교|반|장난|재미|웃|인정|무시|센|멋|강해|강한|싸|놀|외롭|불안|스트레스|약속|규칙|존중|상처|배려|연습|방법|사람|들어|들려|보고|봐서|유행|어울|관심|무서|두려|창피|자존심|지기|이기|약해|힘|참|표현|대화|이야기|생각|모르|몰라|배우|배워|알려|없어|않아|안 해|못 해|싫어|입버릇|저절로|친해|단톡|댓글|채팅|운동|숨|쉬|진정|세고|세기|노력|칭찬|사과|미안|고마|부탁|도움|도와|상담|함께|같이|매일|날마다|하루|대신|바르|고운|좋은|나쁜|기억|잊|조심|멈|그만|대장|무리|사귀|편|약|분노|억울|답답|심심|호흡|물|마시|산책|음악|그림|일기|쓰기|적기|떠올|꾹|천천히|크게|조용|기다리/;
+const REASON=/해서|어서|아서|여서|라서|니까|때문|싶어서|없어서|몰라서|않아서|못해서|려고|해져서|돼서|되어서|봐서|와서|져서/;
+let strikes=0;
+function offTopic(v,kind){
+  if(kind==='sol')return !TOPIC.test(v);
+  return !TOPIC.test(v)&&!REASON.test(v);
+}
+const SLANG=/존잘|존예|존맛|존못|존버|야르|개꿀|꿀잼|노잼|핵노|킹받|레게노|쿠쿠루삥뽕|ㅇㅈ|ㄹㅇ|ㅈㄹ|오지고|오진다|지리고|실화냐|ㄱㅇㄷ|가보자고|뇌절|갑분싸|별다줄|ㅇㅋ|ㄴㄴ|ㅅㄱ|ㅂㅂ|헐랭|띵작|개이득|국룰|싸가지|사바사|ㅁㅊ|ㅈㅅ/;
+function siren(sec){
+  try{
+    ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    if(ac.state==='suspended')ac.resume();
+    const t=ac.currentTime,o=ac.createOscillator(),o2=ac.createOscillator(),g=ac.createGain();
+    o.type='sawtooth';o2.type='square';
+    for(let k=0;k<sec*2;k++){const a=t+k*.5;o.frequency.setValueAtTime(620,a);o.frequency.linearRampToValueAtTime(1300,a+.25);o.frequency.linearRampToValueAtTime(620,a+.5);o2.frequency.setValueAtTime(310,a);o2.frequency.linearRampToValueAtTime(650,a+.25);o2.frequency.linearRampToValueAtTime(310,a+.5)}
+    g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.1,t+.1);g.gain.setValueAtTime(.1,t+sec-.3);g.gain.exponentialRampToValueAtTime(.0001,t+sec);
+    o.connect(g);o2.connect(g);g.connect(ac.destination);o.start(t);o2.start(t);o.stop(t+sec+.05);o2.stop(t+sec+.05);
+  }catch(e){}
+}
+function prankWarn(why){
+  strikes++;S.strikes=(S.strikes||0)+1;save();
+  const f=document.querySelector('#ans,#sol,#b2w');if(f){f.value='';f.classList.add('again')}
+  const loud=S.strikes>=3,SEC=10;
+  const ov=document.createElement('div');
+  ov.className='prank'+(loud?' siren':'');
+  ov.innerHTML=loud
+    ?`<div class="lights"><i></i><i></i></div><div class="prankbox"><div class="hand">🚨</div><p class="pt">경고 ${S.strikes}번!</p><p class="pw">${esc(why)}</p><p class="pm">장난을 계속하면<br><b>선생님께 반성문</b>을 써야 해요!</p><p class="pc">경고 ${S.strikes}번은 결과 화면에 기록돼요.</p><button class="btn" type="button" id="prankok" disabled>${SEC}초 뒤에 닫을 수 있어요</button></div>`
+    :`<div class="prankbox"><div class="hand">✋</div><p class="pt">장난은 그만!</p><p class="pw">${esc(why)}</p><p class="pm">장난으로 쓰면 <b>반성문</b>을 써야 해요!</p><p class="pc">경고 ${S.strikes}번째 · 3번이면 사이렌이 울려요!</p><button class="btn" type="button" id="prankok">진지하게 다시 쓸게요</button></div>`;
+  document.body.appendChild(ov);
+  const btn=ov.querySelector('#prankok');
+  if(loud){
+    siren(SEC);
+    let left=SEC;
+    const iv=setInterval(()=>{left--;if(left>0)btn.textContent=`${left}초 뒤에 닫을 수 있어요`;else{clearInterval(iv);btn.disabled=false;btn.textContent='진지하게 다시 쓸게요';ov.classList.add('calm')}},1000);
+  }else chime([300,250,200]);
+  const close=()=>{if(btn.disabled)return;ov.classList.add('out');setTimeout(()=>{ov.remove();const g=document.querySelector('#ans,#sol,#b2w');if(g)g.focus()},350)};
+  btn.addEventListener('click',close);
+  msg('문제와 관련 있는 내용으로 진지하게 다시 써 보세요.',true);
 }
 function nonsense(v){
   const t=v.normalize('NFC').replace(/[\s.,!?~'"()\-]+/g,'');
@@ -776,10 +839,13 @@ function dig(asRoot){
   if(i>=4)asRoot=true;
   const v=document.getElementById('ans').value.trim();
   if(asRoot&&!v&&i>=1){resetHelp();fresh.grow=true;S.phase='solve';fresh.adult=true;chime([523,659,784,1047,1319,1568]);render();return}
+  if(v&&SLANG.test(v.replace(/\s+/g,''))){prankWarn('신조어나 줄임말이 들어 있어요. 바른 우리말로 써 주세요.');return}
+  if(v&&SILLY.test(v.replace(/\s+/g,''))){prankWarn('장난스러운 말이 들어 있어요.');return}
   if(v&&dontKnow(v)){tries++;openHint('h');return}
   if(v&&isVague(v)){tries++;showHelpLine();msg(vagueMsg(v,false),true);chime([330,262]);return}
-  if(v&&nonsense(v)){tries++;showHelpLine();msg(nonsenseMsg(false),true);chime([330,262]);return}
+  if(v&&nonsense(v)){prankWarn('무슨 뜻인지 알 수 없는 말이에요.');return}
   if(v.length<2){tries++;showHelpLine();msg(help?'보기를 하나 눌러 보세요!':'조금만 더 써 볼까요? 어렵다면 아래 버튼으로 보기를 열 수 있어요.');return}
+  if(offTopic(v,'why')){prankWarn('욕설을 하는 이유와 상관없는 말이에요.');return}
   const nv=x=>x.replace(/[\s.!?~,]+/g,'');
   if(S.answers.some(a=>nv(a)===nv(v))){msg('앞 단계에서 쓴 대답과 똑같아요. 그 이유가 왜 생겼는지 한 걸음 더 깊이 생각해 봐요!',true);chime([330,262]);return}
   S.own.push(!stepHints(i).includes(v));
@@ -800,10 +866,13 @@ function rewardFor(v,picked,link){
 function addSol(){
   if(S.sols.length>=MAXSOL||!document.getElementById('sol'))return;
   const v=document.getElementById('sol').value.trim();
+  if(v&&SLANG.test(v.replace(/\s+/g,''))){prankWarn('신조어나 줄임말이 들어 있어요. 바른 우리말로 써 주세요.');return}
+  if(v&&SILLY.test(v.replace(/\s+/g,''))){prankWarn('장난스러운 말이 들어 있어요.');return}
   if(v&&dontKnow(v)){tries++;openHint('s');return}
   if(v&&isVague(v,true)){tries++;showHelpLine();msg(vagueMsg(v,true),true);chime([330,262]);return}
-  if(v&&nonsense(v)){tries++;showHelpLine();msg(nonsenseMsg(true),true);chime([330,262]);return}
+  if(v&&nonsense(v)){prankWarn('무슨 뜻인지 알 수 없는 말이에요.');return}
   if(v.length<4){tries++;showHelpLine();msg(help?'보기를 하나 눌러 보세요!':'해결방안을 조금 더 자세히 써 볼까요? 어렵다면 아래 버튼으로 보기를 열 수 있어요.');return}
+  if(offTopic(v,'sol')){prankWarn('욕설을 줄이는 방법과 상관없는 말이에요.');return}
   const fb=linked(v),link=fb.ok;
   if(!link&&linkTry!==v){linkTry=v;const w=whatIf(root());msg(`근본 원인은 "${root()}"였어요. 이 해결방안이 그 이유를 어떻게 없애는지 잘 안 보여요. ${w.q} ${w.a} 그래도 이대로 넣고 싶으면 한 번 더 눌러요.`,true);chime([330,262]);return}
   linkTry='';
@@ -1140,6 +1209,10 @@ function checkBonus2(){
   if(b2Mode!=='play')return;
   const v=(document.getElementById('b2w')||{}).value||'';
   if(v.trim()&&dontKnow(v.trim())){showB2Help();return}
+  const vv=v.trim();
+  if(vv&&SLANG.test(vv.replace(/\s+/g,''))){prankWarn('신조어나 줄임말이 들어 있어요. 바른 우리말로 써 주세요.');return}
+  if(vv&&SILLY.test(vv.replace(/\s+/g,''))){prankWarn('장난스러운 말이 들어 있어요.');return}
+  if(vv&&nonsense(vv)){prankWarn('무슨 뜻인지 알 수 없는 말이에요.');return}
   const err=b2Check(v);
   if(err){msg(err,true);chime([330,262]);return}
   const nv=x=>x.replace(/[\s.!?~,]+/g,'');
@@ -1155,13 +1228,13 @@ function finish(){clearInterval(b2Timer);if(S.bonus2&&!S.bonus2.tried)S.bonus2.t
 function delSol(k){S.sols.splice(k,1);render()}
 function summary(){
   const L=S.answers.length-1;
-  return [`[쑥쑥 자라는 존중이] ${T().q}`,...S.answers.map((a,k)=>`왜 ${k+1}${k===L?' (근본 원인)':''}: ${a}`),'','해결방안:',...S.sols.map((s,k)=>`${k+1}. ${s.t}`),...(S.bonus&&S.bonus.ok?['',`보너스 ${T().bonus}: ${S.bonus.words.join(', ')}`]:[]),...(b2Got()?['','보너스 좋은 말로 바꾸기:',...B2Q.map((q,i)=>S.bonus2.words[i]?`${q.bad} → ${S.bonus2.words[i]}`:'').filter(Boolean)]:[]),'',`받은 간식: ${allSnacks().map(snackName).join(', ')} (모두 ${allSnacks().length}개)`].join('\n');
+  return [`[쑥쑥 자라는 존중이] ${T().q}`,...S.answers.map((a,k)=>`왜 ${k+1}${k===L?' (근본 원인)':''}: ${a}`),'','해결방안:',...S.sols.map((s,k)=>`${k+1}. ${s.t}`),...(S.bonus&&S.bonus.ok?['',`보너스 ${T().bonus}: ${S.bonus.words.join(', ')}`]:[]),...(b2Got()?['','보너스 좋은 말로 바꾸기:',...B2Q.map((q,i)=>S.bonus2.words[i]?`${q.bad} → ${S.bonus2.words[i]}`:'').filter(Boolean)]:[]),...(S.strikes?['',`장난 경고: ${S.strikes}회`]:[]),'',`받은 간식: ${allSnacks().map(snackName).join(', ')} (모두 ${allSnacks().length}개)`].join('\n');
 }
 
 document.addEventListener('click',e=>{
   const t=e.target.closest('button');if(!t)return;
   if(t.id==='snd'){S.sound=!S.sound;renderTray();save();return}
-  if(t.dataset.topic!==undefined){S={phase:'why',topic:+t.dataset.topic,answers:[],own:[],branch:-1,sols:[],bonus:null,bonus2:null,sound:S.sound};resetHelp();chime([523,784]);render();window.scrollTo({top:0,behavior:'smooth'})}
+  if(t.dataset.topic!==undefined){S={phase:'why',topic:+t.dataset.topic,answers:[],own:[],branch:-1,sols:[],bonus:null,bonus2:null,strikes:0,sound:S.sound};resetHelp();chime([523,784]);render();window.scrollTo({top:0,behavior:'smooth'})}
   else if(t.dataset.br!==undefined){const a=document.getElementById('ans'),keep=a?a.value:'';const nb=+t.dataset.br;if(nb!==S.branch){S.branch=nb;resetHelp()}render();const b=document.getElementById('ans');if(b){b.value=keep;b.focus()}chime([659])}
   else if(t.id==='dig')dig(false);
   else if(t.id==='rootfound')dig(true);
@@ -1183,7 +1256,7 @@ document.addEventListener('click',e=>{
   else if(t.id==='b2help')showB2Help();
   else if(t.id==='b2done')finish();
   else if(t.id==='more'){S.phase='solve';resetHelp();render()}
-  else if(t.id==='again'){clearInterval(bTimer);clearInterval(b2Timer);S={phase:'intro',topic:-1,answers:[],own:[],branch:-1,sols:[],bonus:null,bonus2:null,sound:S.sound};resetHelp();render();window.scrollTo({top:0,behavior:'smooth'})}
+  else if(t.id==='again'){clearInterval(bTimer);clearInterval(b2Timer);S={phase:'intro',topic:-1,answers:[],own:[],branch:-1,sols:[],bonus:null,bonus2:null,strikes:0,sound:S.sound};resetHelp();render();window.scrollTo({top:0,behavior:'smooth'})}
   else if(t.id==='copy'){
     const txt=summary();
     try{navigator.clipboard.writeText(txt).then(()=>msg('복사했어요! 공책이나 학급 게시판에 붙여 넣어 보세요.'),()=>msg('복사가 막혔어요. 화면을 보고 옮겨 적어 주세요.'))}catch(err){msg('복사가 막혔어요. 화면을 보고 옮겨 적어 주세요.')}
