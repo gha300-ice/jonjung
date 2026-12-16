@@ -257,6 +257,10 @@ textarea.again,input.again{border-color:var(--coral);background:#fffafa}
 @keyframes flash{50%{opacity:0}}
 .prankbox .btn:disabled{opacity:.6;cursor:not-allowed}
 .strikenote{margin:6px 0 0;display:inline-block;padding:2px 10px;border-radius:999px;background:#fff1e6;color:#c95a12;font-size:14px;font-weight:700}
+.sit{display:flex;align-items:flex-start;gap:12px;max-width:600px;margin:12px auto 0;padding:12px 16px;background:#eaf6ff;border:3px solid #7cc0ff;border-radius:18px;text-align:left;font-size:clamp(16px,2.6vw,19px);line-height:1.5;color:#174a7a}
+.sit .sic{font-size:34px;line-height:1;flex:none}
+.sit b{display:inline-block;margin-right:8px;padding:0 10px;border-radius:999px;background:#2f8bff;color:#fff;font-family:Jua;font-weight:400;font-size:15px;vertical-align:2px}
+.sitsm{margin:18px auto 0;max-width:600px;color:var(--mute);font-size:14px}
 .toonmiss{font-family:Jua;color:var(--mute);font-size:20px;padding:12px 18px;border:3px dashed var(--line);border-radius:22px}
 .swap .toon:first-child .toonbubble{text-decoration:line-through;opacity:.6}
 .swaparrow{font-family:Jua;font-size:32px;color:var(--coral)}
@@ -1104,10 +1108,10 @@ function basketZoom(list,title){
 }
 const B2SEC=50;
 const B2Q=[
-  {bad:'와! 쩐다!',ex:['와! 정말 멋지다!','대단하다! 어떻게 한 거야?'],hint:'"쩐다"는 거친 말이에요. 친구를 칭찬하는 마음을 고운 말로 바꿔 봐요.'},
-  {bad:'야, 꺼져!',ex:['지금은 잠깐 혼자 있고 싶어','조금 있다가 이야기하자'],hint:'"꺼져"는 친구 마음을 아프게 해요. 내 마음을 부드럽게 말해 봐요.'},
-  {bad:'너 진짜 바보 같아!',ex:['괜찮아, 다시 해 보자!','실수해도 괜찮아, 같이 해 보자'],hint:'"바보"는 친구를 놀리는 말이에요. 응원하거나 도와주는 말로 바꿔 봐요.'},
-  {bad:'넌 왕따야, 저리 가!',ex:['우리 같이 놀자!','너도 함께하자!'],hint:'친구를 따돌리는 말이에요. 함께하자는 마음을 담아 말해 봐요.'}
+  {ic:'🤸',sit:'체육 시간에 친구가 줄넘기 2단 뛰기를 처음으로 성공했어요. 그걸 본 친구가 감탄하며 말해요.',bad:'와! 쩐다!',ex:['와! 2단 뛰기 정말 멋지다!','대단하다! 어떻게 한 거야?'],hint:'"쩐다"는 거친 말이에요. 친구의 멋진 모습을 칭찬하는 마음을 고운 말로 바꿔 봐요.'},
+  {ic:'📖',sit:'쉬는 시간에 혼자 책을 읽고 싶은데, 친구가 자꾸 말을 걸며 방해해요. 짜증이 나서 이렇게 말해요.',bad:'야, 꺼져!',ex:['지금은 잠깐 혼자 책 읽고 싶어','조금 있다가 이야기하자'],hint:'"꺼져"는 친구 마음을 아프게 해요. 지금 내 마음과 바라는 것을 부드럽게 말해 봐요.'},
+  {ic:'✏️',sit:'받아쓰기 시간에 친구가 쉬운 문제를 틀렸어요. 옆에 있던 친구가 놀리듯 말해요.',bad:'너 진짜 바보 같아!',ex:['괜찮아, 다음엔 맞힐 수 있어!','실수해도 괜찮아, 같이 연습하자'],hint:'"바보"는 친구를 놀리는 말이에요. 실수한 친구를 응원하거나 도와주는 말로 바꿔 봐요.'},
+  {ic:'🙋',sit:'새로 전학 온 친구가 쉬는 시간에 다가와 같이 놀고 싶다고 해요. 그러자 한 친구가 이렇게 말해요.',bad:'넌 왕따야, 저리 가!',ex:['우리 같이 놀자!','너도 함께하자, 반가워!'],hint:'친구를 따돌리는 말이에요. 새 친구를 반기고 함께하자는 마음을 담아 말해 봐요.'}
 ];
 let b2Timer=0,b2Left=B2SEC,b2Mode='ask',b2Q=0;
 function friendToon(text,good,id){
@@ -1133,13 +1137,14 @@ function viewBonus2(){
     <span class="bonustag">보너스 문제 끝</span>
     <h2>${lost?'아쉬워요! 과자가 모두 사라졌어요':'모든 문제를 좋은 말로 바꿨어요!'}</h2>
     ${lost?'<p class="nextchance">다음 기회에 다시 도전해 봐요!</p>':''}
-    ${B2Q.map((q,i)=>`<div class="swap">${friendToon(q.bad)}<span class="swaparrow">→</span>${w[i]?friendToon(w[i],true):'<div class="toonmiss">시간 끝</div>'}</div>`).join('')}
+    ${B2Q.map((q,i)=>`<p class="sitsm">${q.ic} ${esc(q.sit)}</p><div class="swap">${friendToon(q.bad)}<span class="swaparrow">→</span>${w[i]?friendToon(w[i],true):'<div class="toonmiss">시간 끝</div>'}</div>`).join('')}
     <p class="selfnote">${lost?`${n}문제를 바꿨지만 시간이 다 됐어요.`:`바른말 막대사탕 ${n}개를 받았어요.`}</p>
     <div class="row"><button class="btn" id="b2done" type="button">결과 보러 가기</button></div>
   </div>`}
   const q=B2Q[b2Q],fail=b2Mode==='timeout',ok=b2Mode==='ok';
   return `<div class="bonuswrap">
     <span class="bonustag">보너스 문제 · ${b2Q+1}/${B2Q.length}</span>
+    <div class="sit"><span class="sic">${q.ic}</span><span><b>상황</b>${esc(q.sit)}</span></div>
     <h2>친구의 말을 좋은 말로 바꿔 볼까요?</h2>
     ${ok?`<div class="swap">${friendToon(q.bad)}<span class="swaparrow">→</span>${friendToon(S.bonus2.words[b2Q],true,'b2good')}</div>`:friendToon(q.bad)}
     <p class="selfnote">${esc(q.hint)}</p>
