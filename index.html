@@ -345,12 +345,37 @@ textarea.again,input.again{border-color:var(--coral);background:#fffafa}
 .brtag{display:inline-block;background:#fff1f4;border:2px solid var(--line);color:var(--coralD);border-radius:999px;padding:0 10px;font-size:13px;margin-left:4px}
 .lineup svg{width:23%}
 @media(max-width:600px){.topics{grid-template-columns:minmax(0,1fr)}.branches{grid-template-columns:minmax(0,1fr)}.branch{flex-direction:row;text-align:left;padding:8px 12px}}
+/* title image: 존중의 언어 프로젝트 */
+.hero[hidden]{display:none}
+.hero{position:relative;overflow:hidden;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;min-height:clamp(330px,38vw,410px);margin:0 0 18px;border:6px solid #fff;border-radius:32px;background:#bfe9ff;box-shadow:0 8px 0 #e0688b55}
+.hero>.sky{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.hside{position:relative;display:flex;flex-direction:column;align-items:center;padding-bottom:14px}
+.hside>svg{display:block;width:min(88%,190px);height:auto}
+.hsay{position:relative;margin:0 0 4px;padding:8px 18px;background:#fff;border:3px solid var(--coral);border-radius:22px;color:var(--coralD);font:clamp(19px,2.4vw,27px)/1.25 Jua,sans-serif;white-space:nowrap;animation:hsay 3.2s ease-in-out infinite}
+.hsay::after{content:"";position:absolute;left:50%;bottom:-10px;width:14px;height:14px;margin-left:-7px;background:#fff;border:solid var(--coral);border-width:0 3px 3px 0;transform:rotate(45deg)}
+.hside.r .hsay{border-color:#2fa37f;color:#106b3c;animation-delay:-1.6s}
+.hside.r .hsay::after{border-color:#2fa37f}
+@keyframes hsay{50%{transform:translateY(-7px)}}
+.htitle{align-self:center;text-align:center;padding:36px 0 84px}
+.hero h1{display:flex;flex-direction:column;align-items:center;color:#fff;text-shadow:none;font-size:inherit;line-height:1}
+.hbig{position:relative;display:block;font-size:clamp(58px,10.4vw,116px);line-height:1.04;white-space:nowrap;z-index:0}
+.hbig::before{content:attr(data-t);position:absolute;left:0;top:0;z-index:-1;color:var(--coral);-webkit-text-stroke:.17em var(--coral);text-shadow:0 .075em 0 #b3264a;stroke-linejoin:round}
+.hrib{position:relative;display:inline-block;margin-top:clamp(12px,1.6vw,20px);padding:.16em .9em .2em;background:#ffd34d;color:#6a3a00;font-size:clamp(28px,4.4vw,48px);line-height:1.15;border-radius:10px;box-shadow:0 5px 0 #d98a00}
+.hgame{margin:14px 0 0;font-family:Jua;font-size:clamp(18px,2.2vw,24px);line-height:1.2;color:#1f5a78}
+.projtag{display:inline-block;margin:0 0 6px;padding:2px 12px;border-radius:999px;background:#ffd34d;color:#6a3a00;font-family:Jua;font-size:15px}
+.at-intro .projtag,.at-intro header h1{display:none}
+.at-intro header{align-items:center}
+.at-intro .topic{margin:0;font-size:20px}
+@media(max-width:720px){.hero{grid-template-columns:minmax(0,1fr) minmax(0,1fr);border-width:4px;border-radius:26px}.htitle{grid-column:1/-1;grid-row:1;padding:22px 0 10px}.hside>svg{width:112px}.hbig{font-size:clamp(46px,16.5vw,92px)}}
+@media(prefers-reduced-motion:reduce){.hsay{animation:none}}
 </style>
 </head>
 <body>
 <div class="wrap">
+<section class="hero" id="hero" hidden></section>
 <header>
   <div>
+    <span class="projtag">존중의 언어 프로젝트</span>
     <h1>쑥쑥 자라는 존중이</h1>
     <p class="topic jua" id="topicline"></p>
   </div>
@@ -425,7 +450,7 @@ let fresh={grow:false,adult:false};
 let pendingSnack=null;
 const allSnacks=()=>S.bonus2&&S.bonus2.lost?[]:[...S.sols.flatMap(s=>s.snacks||[]),...(S.bonus2&&Array.isArray(S.bonus2.words)?S.bonus2.words.filter(Boolean).map(()=>'lolli'):[]),...(S.bonus&&S.bonus.ok?['respect']:[])];
 
-function kid(st){
+function kid(st,plain){
   const hr=[30,32,33,34,35,36][st],bh=[24,26,30,35,41,47][st],lh=[0,8,11,14,19,25][st],bw=[50,40,40,42,44,46][st];
   const G=216,cx=78,legTop=G-lh,bodyTop=legTop-bh,hy=bodyTop-hr+10,HW=1.1;
   const outfit=['#ffc6dd','#9fdcff','#ffd966','#8fe0b0','#a5b4ff','#5363c9'][st];
@@ -471,6 +496,7 @@ function kid(st){
   const my=ey+hr*.38;
   if(st===0)o+=`<ellipse cx="${cx}" cy="${my}" rx="7" ry="4" fill="#7fd3ff" stroke="#3fa9e0" stroke-width="1.5"/><circle cx="${cx}" cy="${my+4}" r="3" fill="none" stroke="#3fa9e0" stroke-width="1.5"/>`;
   else o+=`<path d="M${cx-3.5} ${my-1} q3.5 4 7 0" stroke="#b0505f" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  if(plain===true)return `<svg viewBox="6 ${hy-hr-18} 144 ${G+10-(hy-hr-18)}" aria-hidden="true">${o}</svg>`;
   const bx=cx+hr*HW+12,by=hy-hr-6;
   o+=`<circle cx="${cx+hr*.75}" cy="${hy-hr*.95}" r="2.5" fill="#fff" stroke="#ffb3c7" stroke-width="1.5"/><circle cx="${cx+hr+4}" cy="${hy-hr-2}" r="4" fill="#fff" stroke="#ffb3c7" stroke-width="1.5"/>`;
   if(st<5)o+=`<circle cx="${bx+6}" cy="${by-6}" r="12" fill="#fff" stroke="#ffb3c7" stroke-width="2"/><text x="${bx+6}" y="${by-1}" text-anchor="middle" font-family="Jua,sans-serif" font-size="15" fill="#ff5a7a">?</text>`;
@@ -564,7 +590,28 @@ function solHints(){
   return [...out,...T().sols];
 }
 
+function heroHTML(){
+  const cloud=(x,y,s)=>`<path transform="translate(${x} ${y}) scale(${s})" d="M0 40a20 20 0 0 1 6-39 30 30 0 0 1 56-6 24 24 0 0 1 32 22 12 12 0 0 1-2 23z" fill="#fff"/>`;
+  const flower=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0v34M0 24q-12-2-14-12M0 28q12-2 14-12" stroke="#3f9d6d" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M0 6C-18-6-20-16-18-22c3-9 14-9 18 0 4-9 15-9 18 0 2 6 0 16-18 28z" fill="${c}"/></g>`;
+  return `<svg class="sky" viewBox="0 0 1000 410" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+    <path d="M0 0h1000v410H0z" fill="#bfe9ff"/><circle cx="500" cy="330" r="300" fill="#e2f6ff"/><circle cx="500" cy="330" r="215" fill="#fff7dc"/>
+    ${cloud(60,62,.9)}${cloud(250,28,.55)}${cloud(838,48,1)}${cloud(690,24,.5)}
+    <path d="M0 330q250-90 520-20t480-30v130H0z" fill="#a9e3bd"/><path d="M0 368q260-56 500-16t500-8v66H0z" fill="#7fd0a0"/>
+    ${flower(318,344,.8,'#ff7a9a')}${flower(368,360,1,'#ffb627')}${flower(430,352,.75,'#fff')}${flower(500,362,1.05,'#ff5a7a')}${flower(566,352,.75,'#a78bfa')}${flower(628,360,1,'#ff9f6b')}${flower(682,344,.8,'#fff')}
+  </svg>
+  <div class="hside l"><span class="hsay">고마워!</span>${kid(3,true)}</div>
+  <div class="htitle"><h1><span class="hbig" data-t="존중의 언어">존중의 언어</span> <span class="hrib">프로젝트</span></h1><p class="hgame">쑥쑥 자라는 존중이</p></div>
+  <div class="hside r"><span class="hsay">네 생각도 좋다!</span>${kid(2,true)}</div>`;
+}
+function renderHero(){
+  const on=S.phase==='intro',h=document.getElementById('hero');
+  document.body.classList.toggle('at-intro',on);
+  h.hidden=!on;
+  if(on&&!h.firstChild)h.innerHTML=heroHTML();
+}
+
 function renderTray(){
+  renderHero();
   const n=stageNow(),na=S.answers.length;
   const kb=document.getElementById('kid');
   kb.innerHTML=kid(ART[n]);
