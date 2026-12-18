@@ -808,19 +808,23 @@ function prankWarn(why){
   }else chime([300,250,200]);
   const close=()=>{if(btn.disabled)return;ov.classList.add('out');setTimeout(()=>{ov.remove();const g=document.querySelector('#ans,#sol,#b2w');if(g)g.focus()},350)};
   btn.addEventListener('click',close);
-  msg('문제와 관련 있는 내용으로 진지하게 다시 써 보세요.',true);
+  msg('뜻이 통하는 문장으로 다시 써 보세요.',true);
 }
 function nonsense(v){
-  const t=v.normalize('NFC').replace(/[\s.,!?~'"()\-]+/g,'');
+  const t=v.normalize('NFC').replace(/[\s.,!?~'"()\-^;:]+/g,'');
   if(!t)return true;
+  if(/^(sns|tv|pc|youtube|tiktok|game)$/i.test(t))return false;
   if(/^[a-zA-Z]+$/.test(t)||/^[0-9]+$/.test(t))return true;
-  const rest=t.replace(/ㅋ+|ㅎ+|ㅠ+|ㅜ+|ㄹㅇ|ㅇㅇ/g,'');
-  if(/[ᄀ-ᇿㄱ-ㆎꥠ-꥿ힰ-퟿]/.test(rest))return true;
+  const rest=t.replace(/ㅋ+|ㅎ+|ㅠ+|ㅜ+|ㅡ+|ㄹㅇ|ㅇㅇ/g,'');
+  if(!rest)return true;
+  if(/[\u1100-\u11FF\u3131-\u318E\uA960-\uA97F\uD7B0-\uD7FF]/.test(rest))return true;
   const syl=(rest.match(/[가-힣]/g)||[]).length,let_=(rest.match(/[가-힣a-zA-Z]/g)||[]).length;
-  if(syl<2||syl<let_*.6)return true;
-  if(t.length>=3&&(/^(.{1,3})\1+$/.test(t)||new Set(t).size<=2))return true;
+  if(!syl||syl<let_*.4)return true;
+  if(/^(.)\1+$/.test(rest)||/^(.{2,3})\1{2,}$/.test(rest))return true;
+  if(rest.length>=3&&new Set(rest).size<=2&&!/^(..)\1$/.test(rest))return true;
   const seq='가나다라마바사아자차카타파하';
-  for(let i=0;i+3<=seq.length;i++)if(t.includes(seq.slice(i,i+3)))return true;
+  if(rest.length>=3&&seq.includes(rest))return true;
+  for(let i=0;i+5<=seq.length;i++)if(rest.includes(seq.slice(i,i+5)))return true;
   return false;
 }
 
@@ -892,18 +896,18 @@ function revealAdult(){
 }
 function save(){try{localStorage.setItem('why5root2',JSON.stringify(S))}catch(e){}}
 
+let topicTry="";
 function dig(asRoot){
   const i=S.answers.length;
   if(i>=4)asRoot=true;
   const v=document.getElementById('ans').value.trim();
   if(asRoot&&!v&&i>=1){resetHelp();fresh.grow=true;S.phase='solve';fresh.adult=true;chime([523,659,784,1047,1319,1568]);render();return}
-  if(v&&SLANG.test(v.replace(/\s+/g,''))){prankWarn('신조어나 줄임말이 들어 있어요. 바른 우리말로 써 주세요.');return}
-  if(v&&SILLY.test(v.replace(/\s+/g,''))){prankWarn('장난스러운 말이 들어 있어요.');return}
   if(v&&dontKnow(v)){tries++;openHint('h');return}
-  if(v&&isVague(v)){tries++;showHelpLine();msg(vagueMsg(v,false),true);chime([330,262]);return}
   if(v&&nonsense(v)){prankWarn('무슨 뜻인지 알 수 없는 말이에요.');return}
+  if(v&&isVague(v)){tries++;showHelpLine();msg(vagueMsg(v,false),true);chime([330,262]);return}
   if(v.length<2){tries++;showHelpLine();msg(help?'보기를 하나 눌러 보세요!':'조금만 더 써 볼까요? 어렵다면 아래 버튼으로 보기를 열 수 있어요.');return}
-  if(offTopic(v,'why')){prankWarn('욕설을 하는 이유와 상관없는 말이에요. 밥, 수업, 놀기처럼 다른 이야기를 쓰면 안 돼요.');return}
+  if(offTopic(v)&&topicTry!==v){topicTry=v;msg("욕설을 하는 이유와 이어지는 생각인가요? 조금 더 자세히 써 보면 좋아요. 이대로 넣고 싶으면 한 번 더 눌러요.",true);return}
+  topicTry="";
   const nv=x=>x.replace(/[\s.!?~,]+/g,'');
   if(S.answers.some(a=>nv(a)===nv(v))){msg('앞 단계에서 쓴 대답과 똑같아요. 그 이유가 왜 생겼는지 한 걸음 더 깊이 생각해 봐요!',true);chime([330,262]);return}
   S.own.push(!stepHints(i).includes(v));
@@ -924,13 +928,10 @@ function rewardFor(v,picked,link){
 function addSol(){
   if(S.sols.length>=MAXSOL||!document.getElementById('sol'))return;
   const v=document.getElementById('sol').value.trim();
-  if(v&&SLANG.test(v.replace(/\s+/g,''))){prankWarn('신조어나 줄임말이 들어 있어요. 바른 우리말로 써 주세요.');return}
-  if(v&&SILLY.test(v.replace(/\s+/g,''))){prankWarn('장난스러운 말이 들어 있어요.');return}
   if(v&&dontKnow(v)){tries++;openHint('s');return}
-  if(v&&isVague(v,true)){tries++;showHelpLine();msg(vagueMsg(v,true),true);chime([330,262]);return}
   if(v&&nonsense(v)){prankWarn('무슨 뜻인지 알 수 없는 말이에요.');return}
+  if(v&&isVague(v,true)){tries++;showHelpLine();msg(vagueMsg(v,true),true);chime([330,262]);return}
   if(v.length<4){tries++;showHelpLine();msg(help?'보기를 하나 눌러 보세요!':'해결방안을 조금 더 자세히 써 볼까요? 어렵다면 아래 버튼으로 보기를 열 수 있어요.');return}
-  if(offTopic(v,'sol')){prankWarn('근본 원인을 없애는 방법과 상관없는 말이에요. 밥 먹기, 놀기처럼 다른 이야기를 쓰면 안 돼요.');return}
   const fb=linked(v),link=fb.ok;
   if(!link&&linkTry!==v){linkTry=v;const w=whatIf(root());msg(`근본 원인은 "${root()}"였어요. 이 해결방안이 그 이유를 어떻게 없애는지 잘 안 보여요. ${w.q} ${w.a} 그래도 이대로 넣고 싶으면 한 번 더 눌러요.`,true);chime([330,262]);return}
   linkTry='';
@@ -1269,10 +1270,9 @@ function checkBonus2(){
   const v=(document.getElementById('b2w')||{}).value||'';
   if(v.trim()&&dontKnow(v.trim())){showB2Help();return}
   const vv=v.trim();
-  if(vv&&SLANG.test(vv.replace(/\s+/g,''))){prankWarn('신조어나 줄임말이 들어 있어요. 바른 우리말로 써 주세요.');return}
-  if(vv&&SILLY.test(vv.replace(/\s+/g,''))){prankWarn('장난스러운 말이 들어 있어요.');return}
-  if(vv&&nonsense(vv)){prankWarn('무슨 뜻인지 알 수 없는 말이에요.');return}
-  if(vv&&OFF.test(vv)&&!POS.test(vv)){prankWarn('친구에게 해 줄 좋은 말과 상관없는 말이에요.');return}
+  if(vv&&nonsense(vv)){prankWarn("무슨 뜻인지 알 수 없는 말이에요.");return}
+  const plain=vv.replace(/[\sㅋㅎ]+/g,"");
+  if(SLANG.test(plain)||SILLY.test(plain)){msg("친구가 들으면 기분 좋은 고운 말로 바꿔 볼까요?",true);chime([330,262]);return}
   const err=b2Check(v);
   if(err){msg(err,true);chime([330,262]);return}
   const nv=x=>x.replace(/[\s.!?~,]+/g,'');
